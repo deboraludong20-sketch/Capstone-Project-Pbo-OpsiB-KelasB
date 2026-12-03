@@ -141,7 +141,10 @@ class JsonPersistence:
             return [], [], []
 
         products = [product_from_dict(item) for item in payload.get("products", [])]
-        customers = [customer_to_dict(item) if False else customer_from_dict(item) for item in payload.get("customers", [])]
+        customers = [
+            customer_from_dict(item) for item in payload.get("customers", [])
+        ]
+
 
         products_by_id = {product.product_id: product for product in products}
         customers_by_id = {customer.customer_id: customer for customer in customers}
