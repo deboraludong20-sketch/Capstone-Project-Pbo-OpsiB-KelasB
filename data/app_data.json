@@ -1,1 +1,31 @@
-{}
+{
+  "products": [
+    {
+      "product_id": "P01",
+      "name": "Laptop Kerja",
+      "price": 5000000.0,
+      "stock": 4
+    }
+  ],
+  "customers": [
+    {
+      "customer_id": "C01",
+      "name": "Andi",
+      "email": "andi@unsrat.ac.id"
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "ORD01",
+      "customer_id": "C01",
+      "status": "PENDING",
+      "items": [
+        {
+          "product_id": "P01",
+          "quantity": 1,
+          "unit_price": 5000000.0
+        }
+      ]
+    }
+  ]
+}

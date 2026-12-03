@@ -100,3 +100,55 @@ def order_from_dict(
 
     order.items = reconstructed_items
     return order
+
+class JsonPersistence:
+    """Mengelola penyimpanan dan pembacaan status aplikasi ke berkas JSON."""
+
+    def __init__(self, file_path: str | Path = DEFAULT_DATA_PATH) -> None:
+        self.file_path = Path(file_path)
+
+    def save_data(
+        self,
+        products: list[Product],
+        customers: list[Customer],
+        orders: list[Order],
+    ) -> Path:
+        """Menyimpan seluruh data produk, pelanggan, dan pesanan ke file JSON."""
+        self.file_path.parent.mkdir(parents=True, exist_ok=True)
+
+        payload = {
+            "products": [product_to_dict(product) for product in products],
+            "customers": [customer_to_dict(customer) for customer in customers],
+            "orders": [order_to_dict(order) for order in orders],
+        }
+
+        with self.file_path.open("w", encoding="utf-8") as file:
+            json.dump(payload, file, indent=2, ensure_ascii=False)
+
+        return self.file_path
+
+    def load_data(self) -> tuple[list[Product], list[Customer], list[Order]]:
+        """Membaca data dari file JSON; mengembalikan list kosong jika file belum ada."""
+        if not self.file_path.exists():
+            return [], [], []
+
+        raw_text = self.file_path.read_text(encoding="utf-8").strip()
+        if not raw_text:
+            return [], [], []
+
+        payload = json.loads(raw_text)
+        if not isinstance(payload, dict):
+            return [], [], []
+
+        products = [product_from_dict(item) for item in payload.get("products", [])]
+        customers = [customer_to_dict(item) if False else customer_from_dict(item) for item in payload.get("customers", [])]
+
+        products_by_id = {product.product_id: product for product in products}
+        customers_by_id = {customer.customer_id: customer for customer in customers}
+
+        orders = [
+            order_from_dict(item, customers_by_id, products_by_id)
+            for item in payload.get("orders", [])
+        ]
+
+        return products, customers, orders
