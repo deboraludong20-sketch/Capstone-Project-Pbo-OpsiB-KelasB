@@ -45,3 +45,58 @@ def customer_from_dict(data: dict[str, Any]) -> Customer:
         name=str(data["name"]),
         email=str(data["email"]),
     )
+
+def order_to_dict(order: Order) -> dict[str, Any]:
+    """Mengubah objek Order beserta OrderItem ke dictionary."""
+    items_data: list[dict[str, Any]] = [
+        {
+            "product_id": item.product.product_id,
+            "quantity": item.quantity,
+            "unit_price": item.unit_price,
+        }
+        for item in order.items
+    ]
+    return {
+        "order_id": order.order_id,
+        "customer_id": order.customer.customer_id,
+        "status": order.status,
+        "items": items_data,
+    }
+
+
+def order_from_dict(
+    data: dict[str, Any],
+    customers_by_id: dict[str, Customer],
+    products_by_id: dict[str, Product],
+) -> Order:
+    """Merekonstruksi objek Order dan OrderItem tanpa mengurangi stok ulang."""
+    customer_id = str(data["customer_id"])
+    if customer_id not in customers_by_id:
+        raise KeyError(
+            f"Customer dengan ID '{customer_id}' tidak ditemukan saat memuat data."
+        )
+
+    order = Order(
+        order_id=str(data["order_id"]),
+        customer=customers_by_id[customer_id],
+    )
+    order.status = str(data.get("status", "PENDING"))
+
+    reconstructed_items: list[OrderItem] = []
+    for raw_item in data.get("items", []):
+        product_id = str(raw_item["product_id"])
+        if product_id not in products_by_id:
+            raise KeyError(
+                f"Product dengan ID '{product_id}' tidak ditemukan saat memuat data."
+            )
+
+        product = products_by_id[product_id]
+        quantity = int(raw_item["quantity"])
+        unit_price = float(raw_item.get("unit_price", product.price))
+
+        item = OrderItem(product=product, quantity=quantity)
+        item.unit_price = unit_price
+        reconstructed_items.append(item)
+
+    order.items = reconstructed_items
+    return order
