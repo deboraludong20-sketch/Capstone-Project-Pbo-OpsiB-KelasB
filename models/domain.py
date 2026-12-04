@@ -1,4 +1,6 @@
-"""Modul domain.py — Hasil Hari 3 (Inheritance) & Hari 4 (Composition/Aggregation)."""
+"""Modul domain.py — Hasil Hari 3 (Inheritance)
+& Hari 4 (Composition/Aggregation).
+"""
 
 from __future__ import annotations
 
@@ -43,11 +45,15 @@ class EWalletPayment(PaymentGateway):
 
 
 class Product:
-    """Entitas produk dengan enkapsulasi stok & harga, @classmethod, dan @staticmethod (Hari 4)."""
+    """Entitas produk dengan enkapsulasi stok & harga,
+    @classmethod, dan @staticmethod (Hari 4).
+    """
 
     DEFAULT_TAX_RATE: float = 0.11  # PPN 11%
 
-    def __init__(self, product_id: str, name: str, price: float, stock: int) -> None:
+    def __init__(
+        self, product_id: str, name: str, price: float, stock: int
+    ) -> None:
         self.product_id: str = product_id
         self.name: str = name
         self.__price: float = 0.0
@@ -80,7 +86,8 @@ class Product:
             raise ValueError("Jumlah pengurangan stok harus lebih dari 0.")
         if quantity > self.__stock:
             raise ValueError(
-                f"Stok '{self.name}' tidak mencukupi (tersedia: {self.__stock})."
+                f"Stok '{self.name}' tidak mencukupi "
+                f"(tersedia: {self.__stock})."
             )
         self.stock = self.__stock - quantity
 
@@ -97,18 +104,26 @@ class Product:
         if not 0 <= discount_percent <= 100:
             raise ValueError("Persentase diskon harus antara 0 hingga 100.")
         final_price = original_price * (1 - discount_percent / 100)
-        return cls(product_id=product_id, name=name, price=final_price, stock=stock)
+        return cls(
+            product_id=product_id, name=name, price=final_price, stock=stock
+        )
 
     @staticmethod
-    def calculate_tax(amount: float, tax_rate: float = DEFAULT_TAX_RATE) -> float:
+    def calculate_tax(
+        amount: float, tax_rate: float = DEFAULT_TAX_RATE
+    ) -> float:
         """Menghitung pajak standar dari suatu nominal transaksi."""
         if amount < 0:
-            raise ValueError("Nominal untuk perhitungan pajak tidak boleh negatif.")
+            raise ValueError(
+                "Nominal untuk perhitungan pajak tidak boleh negatif."
+                )
         return round(amount * tax_rate, 2)
 
 
 class Customer:
-    """Entitas pelanggan yang dibuat secara independen di luar Order (Aggregation)."""
+    """Entitas pelanggan yang dibuat secara independen
+    di luar Order (Aggregation).
+    """
 
     def __init__(self, customer_id: str, name: str, email: str) -> None:
         self.customer_id: str = customer_id
@@ -120,7 +135,9 @@ class Customer:
 
 
 class OrderItem:
-    """Bagian internal dari Order yang dibuat saat transaksi berlangsung (Composition)."""
+    """Bagian internal dari Order yang dibuat saat
+    transaksi berlangsung (Composition).
+    """
 
     def __init__(self, product: Product, quantity: int) -> None:
         if quantity <= 0:
@@ -134,7 +151,9 @@ class OrderItem:
 
 
 class Order:
-    """Kelas utama yang mengintegrasikan Composition (OrderItem) dan Aggregation (Customer, Product)."""
+    """Kelas utama yang mengintegrasikan Composition (OrderItem)
+    dan Aggregation (Customer, Product).
+    """
 
     def __init__(self, order_id: str, customer: Customer) -> None:
         self.order_id: str = order_id
@@ -143,7 +162,9 @@ class Order:
         self.status: str = "PENDING"
 
     def add_item(self, product: Product, quantity: int) -> None:
-        """Membuat instance OrderItem secara internal (Composition) & mengurangi stok."""
+        """Membuat instance OrderItem secara internal (Composition)
+        & mengurangi stok.
+        """
         product.reduce_stock(quantity)
         item = OrderItem(product=product, quantity=quantity)
         self.items.append(item)
