@@ -1,4 +1,6 @@
-"""Modul services.py - Hari 9 & 10: alur bisnis checkout + penanganan eksepsi."""
+"""Modul services.py - Hari 9 & 10: alur bisnis checkout
++ penanganan eksepsi.
+"""
 
 from datetime import datetime
 
@@ -32,7 +34,9 @@ class CheckoutService:
         """Ganti metode pembayaran, misalnya untuk mencoba ulang pembayaran."""
         self.__gateway = gateway
 
-    def add_to_order(self, order: Order, product: Product, quantity: int) -> bool:
+    def add_to_order(
+        self, order: Order, product: Product, quantity: int
+    ) -> bool:
         """Tambah produk ke order dengan validasi jumlah dan stok."""
         success = False
         message = ""
@@ -40,7 +44,9 @@ class CheckoutService:
             if quantity <= 0:
                 raise InvalidQuantityError(quantity)
             if product.stock < quantity:
-                raise InsufficientStockError(product.name, quantity, product.stock)
+                raise InsufficientStockError(
+                    product.name, quantity, product.stock
+                )
             order.add_item(product, quantity)
         except InsufficientStockError as err:
             message = f"GAGAL (stok): {err}"
@@ -56,7 +62,9 @@ class CheckoutService:
         return success
 
     def checkout(self, order: Order) -> bool:
-        """Proses pembayaran order. Return True jika sukses, False jika gagal."""
+        """Proses pembayaran order.
+        Return True jika sukses, False jika gagal.
+        """
         success = False
         message = ""
         try:
@@ -72,7 +80,10 @@ class CheckoutService:
             message = f"GAGAL (data): {err}"
         else:
             success = True
-            message = f"SUKSES: total Rp{total:,.0f} via {self.__gateway.gateway_name}"
+            message = (
+                f"SUKSES: total Rp{total:,.0f} "
+                f"via {self.__gateway.gateway_name}"
+            )
         finally:
             self.__log(order, message or "GAGAL: kesalahan tak terduga")
         return success
@@ -91,7 +102,8 @@ class CheckoutService:
     def __validate_order(order: Order) -> None:
         if order.status != "PENDING":
             raise DomainValidationError(
-                f"Order {order.order_id} berstatus {order.status}, tidak bisa di-checkout."
+                f"Order {order.order_id} berstatus {order.status}, "
+                "tidak bisa di-checkout."
             )
         if not order.items:
             raise DomainValidationError("Order kosong, tidak ada item.")
