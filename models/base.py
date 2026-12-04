@@ -11,5 +11,7 @@ class PaymentGateway(ABC):
 
     @abstractmethod
     def process_payment(self, amount: float) -> bool:
-        """Memproses pembayaran sejumlah amount dan mengembalikan status sukses."""
+        """Memproses pembayaran sejumlah amount dan mengembalikan
+        status sukses.
+        """
         raise NotImplementedError
