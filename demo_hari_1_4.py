@@ -1,7 +1,6 @@
 """Skrip uji cepat untuk memastikan hasil Hari 1–4 berjalan tanpa error."""
 
 from models.domain import (
-    CreditCardPayment,
     Customer,
     EWalletPayment,
     Order,
