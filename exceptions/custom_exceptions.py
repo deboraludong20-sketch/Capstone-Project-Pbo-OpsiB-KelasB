@@ -6,39 +6,41 @@
 class DomainValidationError(Exception):
     """Base exception untuk kesalahan validasi data atau aturan domain."""
 
-    def _init_(self, message: str = "Data domain tidak valid."):
+    def __init__(self, message: str = "Data domain tidak valid."):
         self.message = message
-        super()._init_(self.message)
+        super().__init__(self.message)
 
 
 class InvalidPriceError(DomainValidationError):
     """Dilempar saat harga bernilai negatif atau tidak valid."""
 
-    def _init_(self, price: float | int, message: str | None = None):
+    def __init__(self, price: float | int, message: str | None = None):
         self.price = price
         msg = (
             message
-            or f"Harga tidak valid: {price}. Harga harus lebih dari atau sama dengan 0."
+            or f"Harga tidak valid: {price}. "
+            "Harga harus lebih dari atau sama dengan 0."
         )
-        super()._init_(msg)
+        super().__init__(msg)
 
 
 class InvalidQuantityError(DomainValidationError):
     """Dilempar saat jumlah/kuantitas item tidak valid (misalnya <= 0)."""
 
-    def _init_(self, quantity: int, message: str | None = None):
+    def __init__(self, quantity: int, message: str | None = None):
         self.quantity = quantity
         msg = (
             message
-            or f"Jumlah tidak valid: {quantity}. Jumlah harus lebih besar dari 0."
+            or f"Jumlah tidak valid: {quantity}. "
+            "Jumlah harus lebih besar dari 0."
         )
-        super()._init_(msg)
+        super().__init__(msg)
 
 
 class InsufficientStockError(DomainValidationError):
     """Dilempar saat stok produk tidak mencukupi permintaan."""
 
-    def _init_(
+    def __init__(
         self,
         product_name: str,
         requested: int,
@@ -49,9 +51,10 @@ class InsufficientStockError(DomainValidationError):
         self.requested = requested
         self.available = available
         msg = message or (
-            f"Stok '{product_name}' tidak cukup: diminta {requested}, tersedia {available}."
+            f"Stok '{product_name}' tidak cukup: "
+            f"diminta {requested}, tersedia {available}."
         )
-        super()._init_(msg)
+        super().__init__(msg)
 
 
 # =====================================================================
@@ -62,24 +65,24 @@ class InsufficientStockError(DomainValidationError):
 class TransactionError(Exception):
     """Base exception untuk kesalahan saat proses transaksi atau pembayaran."""
 
-    def _init_(self, message: str = "Terjadi kesalahan pada transaksi."):
+    def __init__(self, message: str = "Terjadi kesalahan pada transaksi."):
         self.message = message
-        super()._init_(self.message)
+        super().__init__(self.message)
 
 
 class EmptyOrderError(TransactionError):
     """Dilempar saat checkout dilakukan pada pesanan yang kosong."""
 
-    def _init_(
+    def __init__(
         self, message: str = "Pesanan kosong, tidak bisa melakukan checkout."
     ):
-        super()._init_(message)
+        super().__init__(message)
 
 
 class PaymentFailedError(TransactionError):
     """Dilempar saat proses pembayaran gagal diproses oleh payment gateway."""
 
-    def _init_(
+    def __init__(
         self,
         method: str = "Unknown",
         reason: str = "Pembayaran gagal diproses.",
@@ -92,13 +95,13 @@ class PaymentFailedError(TransactionError):
             msg = f"Pembayaran via {method} sebesar {amount} gagal: {reason}"
         else:
             msg = f"Pembayaran via {method} gagal: {reason}"
-        super()._init_(msg)
+        super().__init__(msg)
 
 
 class InsufficientFundsError(PaymentFailedError):
-    """Dilempar saat saldo e-wallet atau limit kartu kredit tidak mencukupi."""
+    """Dilempar saat saldo e-wallet atau limit kartu tidak mencukupi."""
 
-    def _init_(
+    def __init__(
         self,
         method: str,
         required_amount: float | int,
@@ -115,5 +118,10 @@ class InsufficientFundsError(PaymentFailedError):
                 f"tersedia {available_balance})."
             )
         else:
-            reason = f"Saldo/limit tidak mencukupi untuk nominal {required_amount}."
-        super()._init_(method=method, reason=reason, amount=required_amount)
+            reason = (
+                "Saldo/limit tidak mencukupi "
+                f"untuk nominal {required_amount}."
+            )
+        super().__init__(
+            method=method, reason=reason, amount=required_amount
+        )
