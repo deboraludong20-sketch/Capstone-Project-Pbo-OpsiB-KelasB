@@ -71,7 +71,9 @@ class CheckoutService:
             self.__validate_order(order)
             total = order.calculate_total()
             if not order.checkout(self.__gateway):
-                raise PaymentFailedError(total)
+                raise PaymentFailedError(
+                    method=self.__gateway.gateway_name, amount=total
+                )
         except PaymentFailedError as err:
             message = f"GAGAL (pembayaran): {err}"
         except DomainValidationError as err:
