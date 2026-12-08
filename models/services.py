@@ -41,6 +41,11 @@ class CheckoutService:
         success = False
         message = ""
         try:
+            if order.status != "PENDING":
+                raise DomainValidationError(
+                    f"Order {order.order_id} berstatus {order.status}, "
+                    "tidak bisa ditambah item."
+                )
             if quantity <= 0:
                 raise InvalidQuantityError(quantity)
             if product.stock < quantity:
